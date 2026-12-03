@@ -1,0 +1,16 @@
+{
+  "name": "Stok Gudang",
+  "short_name": "Stok Gudang",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#10161d",
+  "theme_color": "#10161d",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%2310161d'/%3E%3Cpath d='M128 192l128-64 128 64v160l-128 64-128-64V192z' fill='none' stroke='%236e93ff' stroke-width='28' stroke-linejoin='round'/%3E%3Cpath d='M128 192l128 64 128-64M256 256v160' fill='none' stroke='%236e93ff' stroke-width='28' stroke-linejoin='round'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
