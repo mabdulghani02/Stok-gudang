@@ -101,11 +101,11 @@ textarea{resize:vertical}
   <div class="foot" id="foot"></div>
 </div>
 <dialog id="dlg"></dialog>
-<script src="config.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
-// SB_URL dan SB_KEY dibaca dari config.js, yang dibuat oleh build.js dari environment variable.
-const {SB_URL='',SB_KEY=''}=window.APP_CONFIG||{};
+// Isi langsung URL dan anon public key Supabase Anda di sini
+const SB_URL = 'https://PROJECT-ANDA.supabase.co';
+const SB_KEY = 'ISI_ANON_PUBLIC_KEY';
 
 let sb,S={items:[],div:[],emp:[]},admin=false,tab='barang',filter='semua',q='',RM='';
 let T={div:'',emp:'',lines:[{item:'',qty:''}],msg:'',err:''};
@@ -308,7 +308,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value;renderItems()}});
 
 (async()=>{
-  if(!SB_URL||!SB_KEY){$('#view').innerHTML='<div class="empty"><p>Konfigurasi Supabase belum diisi. Langkahnya ada di README.</p></div>';return}
+  if(!SB_URL||!SB_KEY||SB_URL.includes('PROJECT-ANDA')){$('#view').innerHTML='<div class="empty"><p>Isi dulu <code>SB_URL</code> dan <code>SB_KEY</code> di dalam <code>index.html</code>.</p></div>';return}
   sb=supabase.createClient(SB_URL,SB_KEY);
   try{const {data}=await sb.auth.getSession();admin=!!(data&&data.session)}catch(e){}
   await refresh();
