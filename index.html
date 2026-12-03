@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#10161d">
 <title>Stok Gudang</title>
+<link rel="manifest" href="/manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <style>
@@ -80,6 +82,7 @@ textarea{resize:vertical}
 .linkbtn{background:none;border:0;color:var(--mute);text-decoration:underline;cursor:pointer;min-height:40px;padding:0 10px}
 .add2{display:grid;gap:8px;grid-template-columns:1fr auto;margin-bottom:8px}
 .add3{display:grid;gap:8px;grid-template-columns:1fr 1fr auto;margin-bottom:6px}
+.qbanner{background:var(--warnbg);color:var(--warn);border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px}
 @media (max-width:640px){.add3,.add2{grid-template-columns:1fr}}
 @media (max-width:640px){.row{grid-template-columns:1fr auto}.acts{grid-column:1/-1}.acts .btn{flex:1}}
 @media (prefers-reduced-motion:no-preference){.row{transition:border-color .2s}}
@@ -89,6 +92,7 @@ textarea{resize:vertical}
 <div class="wrap">
   <h1 id="ttl">Pengambilan barang</h1>
   <p class="sub" id="sb"></p>
+  <div id="qbar" class="qbanner" hidden></div>
   <div class="stats" id="stats" hidden></div>
   <div class="tabs" id="tabs" role="tablist" hidden>
     <button class="tab" role="tab" data-tab="barang" aria-selected="true">Barang</button>
@@ -104,7 +108,10 @@ textarea{resize:vertical}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
 const SB_URL = 'https://fiazkjhisoyrwivmbwsx.supabase.co';
-const SB_KEY = 'sb_publishable_6gPIg_82tlP5gcUcxIAbNQ_3UAImi8n'; // atau key anon (eyJ...)
+const SB_KEY = 'sb_publishable_6gPIg_82tlP5gcUcxIAbNQ_3UAImi8n';
+
+const CACHE_DATA_KEY = 'stok_gudang_master_cache_v1';
+const QUEUE_KEY = 'stok_gudang_offline_queue_v1';
 
 let sb,S={items:[],div:[],emp:[]},admin=false,tab='barang',filter='semua',q='',RM='';
 let T={div:'',emp:'',lines:[{name:'',qty:''}],msg:'',err:''};
@@ -125,12 +132,71 @@ const toast=m=>{$('#toast').textContent=m||''};
 const errMsg=e=>e&&e.message?e.message:'Terjadi kesalahan. Coba lagi.';
 const dlg=$('#dlg');
 
+const loadQueue=()=>{try{return JSON.parse(localStorage.getItem(QUEUE_KEY)||'[]')}catch(e){return[]}};
+const saveQueue=list=>{try{localStorage.setItem(QUEUE_KEY,JSON.stringify(list))}catch(e){}};
+const saveMasterCache=()=>{try{localStorage.setItem(CACHE_DATA_KEY,JSON.stringify(S))}catch(e){}};
+const loadMasterCache=()=>{try{const raw=localStorage.getItem(CACHE_DATA_KEY);if(raw){const p=JSON.parse(raw);if(p&&Array.isArray(p.div)&&Array.isArray(p.emp)){S={items:p.items||[],div:p.div,emp:p.emp};return true}}}catch(e){}return false};
+
+function updateQueueBanner(){
+  const bar=$('#qbar'),qList=loadQueue();
+  if(!qList.length&&navigator.onLine){bar.hidden=true;return}
+  bar.hidden=false;
+  if(!navigator.onLine){
+    bar.innerHTML=`<span>Mode offline${qList.length?' · '+qList.length+' pengambilan tersimpan di perangkat':''}</span>`;
+  }else{
+    bar.innerHTML=`<span>Ada ${qList.length} pengambilan offline belum terkirim.</span><button type="button" class="btn sm" id="btnSync">Kirim sekarang</button>`;
+    const btn=$('#btnSync');if(btn)btn.onclick=()=>sinkronAntrean(true);
+  }
+}
+
+async function sinkronAntrean(manual=false){
+  if(!navigator.onLine||!sb){updateQueueBanner();return}
+  const qList=loadQueue();
+  if(!qList.length){updateQueueBanner();return}
+  const sisa=[];
+  for(const item of qList){
+    try{
+      if(item.rpcLines&&item.rpcLines.length){
+        const {error}=await sb.rpc('take_items',{p_employee:item.empId,p_lines:item.rpcLines});
+        if(error)throw error;
+      }
+      if(item.manualRows&&item.manualRows.length){
+        const {error}=await sb.from('movements').insert(item.manualRows);
+        if(error)throw error;
+      }
+    }catch(e){
+      sisa.push(item);
+    }
+  }
+  saveQueue(sisa);
+  updateQueueBanner();
+  if(sisa.length<qList.length){
+    await refresh();
+    toast((qList.length-sisa.length)+' antrean offline berhasil dikirim ke server.');
+  }else if(manual){
+    toast('Gagal mengirim antrean. Periksa koneksi atau aturan database.');
+  }
+}
+
 async function load(){
+  if(!navigator.onLine){
+    if(loadMasterCache())return;
+    throw new Error('Tidak ada koneksi internet dan belum ada data tersimpan.');
+  }
   const [a,b,c]=await Promise.all([sb.from('items').select('*').order('name'),sb.from('divisions').select('*').order('name'),sb.from('employees').select('*').order('name')]);
   const e=a.error||b.error||c.error;if(e)throw e;
   S.items=a.data;S.div=b.data;S.emp=c.data;
+  saveMasterCache();
 }
-async function refresh(){let m='';try{await load()}catch(e){m='Gagal memuat data: '+errMsg(e)}render();toast(m)}
+async function refresh(){
+  let m='';
+  try{await load()}
+  catch(e){
+    if(!loadMasterCache())m='Gagal memuat data: '+errMsg(e);
+  }
+  render();
+  if(m)toast(m);
+}
 async function fetchAll(qf){const out=[];for(let f=0;;f+=1000){const {data,error}=await qf().range(f,f+999);if(error)throw error;out.push(...data);if(data.length<1000)break}return out}
 
 function cell(c){c=String(c==null?'':c);if(/^[=+\-@]/.test(c))c="'"+c;return /[;"\r\n]/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}
@@ -142,6 +208,7 @@ function dl(name,rows){
 
 function render(){
   toast('');
+  updateQueueBanner();
   $('#tabs').hidden=$('#stats').hidden=!admin;
   $('#ttl').textContent=admin?'Stok gudang':'Pengambilan barang';
   $('#sb').textContent=admin?'Catat barang masuk dan keluar, lihat mana yang hampir habis.':'Pilih divisi dan nama Anda, lalu tulis barang dan jumlah yang diambil.';
@@ -156,7 +223,7 @@ function render(){
 /* ---------- Halaman karyawan ---------- */
 function renderTake(){
   const v=$('#view');
-  if(!S.div.length||!S.emp.length){v.innerHTML='<div class="empty"><p>Formulir belum bisa dipakai. Admin perlu mengisi data divisi dan karyawan lebih dulu.</p></div>';return}
+  if(!S.div.length||!S.emp.length){v.innerHTML='<div class="empty"><p>Formulir belum bisa dipakai. Admin perlu mengisi data divisi dan karyawan lebih dulu (buka sekali saat online).</p></div>';return}
   const emps=S.emp.filter(e=>e.division_id===T.div);
   const lines=T.lines.map((l,k)=>`<div class="line">
     <div class="lh"><b>Barang ${k+1}</b>${T.lines.length>1?`<button type="button" class="btn sm" data-rm="${k}">Hapus</button>`:''}</div>
@@ -188,22 +255,37 @@ function renderTake(){
       if(matched){resolved.push({item_id:matched.id,qty,label:fmt(qty)+' '+matched.unit+' '+matched.name})}
       else{resolved.push({item_id:null,name:nm,qty,label:fmt(qty)+' '+nm})}
     }
+    const dvName=(S.div.find(d=>d.id===T.div)||{}).name||'';
     const rpcLines=resolved.filter(r=>r.item_id).map(r=>({item_id:r.item_id,qty:r.qty}));
-    const manualLines=resolved.filter(r=>!r.item_id);
+    const manualRows=resolved.filter(r=>!r.item_id).map(r=>({item_id:null,item_name:r.name,unit:'pcs',type:'keluar',qty:r.qty,note:'Input manual',employee_name:em.name,division_name:dvName}));
+    const simpanOffline=()=>{
+      const qList=loadQueue();
+      qList.push({empId:em.id,empName:em.name,rpcLines,manualRows,queued_at:new Date().toISOString()});
+      saveQueue(qList);
+      T.msg='Disimpan offline atas nama '+em.name+': '+resolved.map(r=>r.label).join(', ')+'. Akan otomatis terkirim saat online.';
+      T.err='';T.lines=[{name:'',qty:''}];T.emp='';
+      updateQueueBanner();
+      renderTake();
+    };
+    if(!navigator.onLine){simpanOffline();return}
     const btn=$('#tf .btn.p');btn.disabled=true;
-    if(rpcLines.length){
-      const {error}=await sb.rpc('take_items',{p_employee:em.id,p_lines:rpcLines});
-      if(error){T.err=errMsg(error);T.msg='';btn.disabled=false;renderTake();return}
+    try{
+      if(rpcLines.length){
+        const {error}=await sb.rpc('take_items',{p_employee:em.id,p_lines:rpcLines});
+        if(error)throw error;
+      }
+      if(manualRows.length){
+        const {error}=await sb.from('movements').insert(manualRows);
+        if(error)throw error;
+      }
+      T.msg='Tercatat atas nama '+em.name+': '+resolved.map(r=>r.label).join(', ')+'.';
+      T.err='';T.lines=[{name:'',qty:''}];T.emp='';
+      await refresh();
+    }catch(err){
+      if(!navigator.onLine||/fetch|network|failed to fetch/i.test(errMsg(err))){simpanOffline();return}
+      T.err=errMsg(err);T.msg='';btn.disabled=false;renderTake();
     }
-    if(manualLines.length){
-      const dvName=(S.div.find(d=>d.id===T.div)||{}).name||'';
-      const rows=manualLines.map(r=>({item_id:null,item_name:r.name,unit:'pcs',type:'keluar',qty:r.qty,note:'Input manual (belum terdaftar di barang)',employee_name:em.name,division_name:dvName}));
-      const {error}=await sb.from('movements').insert(rows);
-      if(error){T.err=errMsg(error);T.msg='';btn.disabled=false;renderTake();return}
-    }
-    T.msg='Tercatat atas nama '+em.name+': '+resolved.map(r=>r.label).join(', ')+'.';
-    T.err='';T.lines=[{name:'',qty:''}];T.emp='';
-    await refresh()};
+  };
 }
 
 /* ---------- Admin: barang ---------- */
@@ -323,11 +405,18 @@ document.addEventListener('click',e=>{
   else{const a=t.dataset.a;a==='new'?openItem():a==='edit'?openItem(t.dataset.id):a==='addline'?(T.lines.push({name:'',qty:''}),renderTake()):a==='login'?openLogin():a==='logout'?logout():openTx(t.dataset.id,a)}
 });
 document.addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value;renderItems()}});
+window.addEventListener('online',()=>{updateQueueBanner();sinkronAntrean(false)});
+window.addEventListener('offline',updateQueueBanner);
+
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('/sw.js').catch(()=>{});
+}
 
 (async()=>{
   sb=supabase.createClient(SB_URL,SB_KEY);
   try{const {data}=await sb.auth.getSession();admin=!!(data&&data.session)}catch(e){}
   await refresh();
+  await sinkronAntrean(false);
 })();
 </script>
 </body>
