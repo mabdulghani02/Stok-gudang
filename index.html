@@ -1,97 +1,273 @@
 <!doctype html>
-<html lang="id">
+<html lang="id" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#10161d">
+<meta name="theme-color" content="#0b141a">
 <title>Stok Gudang</title>
 <link rel="manifest" href="/manifest.json">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f2f4f6;--sf:#fff;--ink:#14202b;--mute:#5d6b78;--line:#d9dfe5;--acc:#1f4fd8;--accink:#fff;--ok:#1e7a52;--okbg:#ddf3e8;--warn:#8a5d00;--warnbg:#fff0c2;--bad:#b72f2f;--badbg:#fde4e4;--hd:'Barlow Semi Condensed','Arial Narrow',sans-serif;--bd:'Barlow',system-ui,sans-serif;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10161d;--sf:#18212b;--ink:#e8edf2;--mute:#97a4b1;--line:#2b3744;--acc:#6e93ff;--accink:#0b1220;--ok:#5fd09a;--okbg:#13362a;--warn:#f0c04d;--warnbg:#3a2f0d;--bad:#ff8a8a;--badbg:#3d1c1c}}
-:root[data-theme="dark"]{--bg:#10161d;--sf:#18212b;--ink:#e8edf2;--mute:#97a4b1;--line:#2b3744;--acc:#6e93ff;--accink:#0b1220;--ok:#5fd09a;--okbg:#13362a;--warn:#f0c04d;--warnbg:#3a2f0d;--bad:#ff8a8a;--badbg:#3d1c1c}
+:root{
+  --bg:#0b141a;
+  --sf:#111b21;
+  --sf2:#18242b;
+  --sf3:#202c33;
+  --ink:#e9edef;
+  --mute:#8696a0;
+  --line:#24333c;
+  --line2:#2f414c;
+  --acc:#00a884;
+  --acc2:#06cf9c;
+  --accink:#061a14;
+  --ok:#00a884;
+  --okbg:rgba(0,168,132,.14);
+  --warn:#f5b841;
+  --warnbg:rgba(245,184,65,.14);
+  --bad:#f15c6d;
+  --badbg:rgba(241,92,109,.14);
+  --bd:'Plus Jakarta Sans',system-ui,-apple-system,sans-serif;
+  --rad:12px;
+  --rad-sm:9px;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
 *,*::before,*::after{box-sizing:inherit}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.45 var(--bd)}
-.wrap{max-width:860px;margin:0 auto;padding:20px 16px 48px}
-h1{font:700 32px/1.1 var(--hd);margin:0 0 4px;letter-spacing:.2px}
-.sub{color:var(--mute);margin:0 0 16px}
-.stats{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
-.stat{background:var(--sf);border:1px solid var(--line);border-radius:8px;padding:8px 14px;min-width:104px}
-.stat b{display:block;font:700 26px/1.1 var(--hd)}
-.stat span{color:var(--mute);font-size:14px}
+body{
+  margin:0;
+  background:radial-gradient(circle at top center,#13232c 0%,var(--bg) 52%);
+  background-attachment:fixed;
+  color:var(--ink);
+  font:400 15px/1.5 var(--bd);
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:780px;margin:0 auto;padding:24px 16px 56px}
+
+/* Header */
+.hdr{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:20px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{
+  width:42px;height:42px;border-radius:11px;
+  background:linear-gradient(135deg,rgba(0,168,132,.22),rgba(0,168,132,.06));
+  border:1px solid rgba(0,168,132,.35);
+  display:grid;place-items:center;color:var(--acc2);flex-shrink:0;
+}
+h1{font:700 24px/1.15 var(--bd);margin:0;letter-spacing:-.3px}
+.sub{color:var(--mute);margin:3px 0 0;font-size:13.5px}
+
+/* Stats */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
+.stat{background:var(--sf);border:1px solid var(--line);border-radius:var(--rad);padding:12px 14px}
+.stat b{display:block;font:700 22px/1.1 var(--bd);letter-spacing:-.3px}
+.stat span{color:var(--mute);font-size:12.5px;margin-top:2px;display:block}
 .stat.w b{color:var(--warn)}.stat.b b{color:var(--bad)}
-.tabs{overflow-x:auto;display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:14px}
-.tab{white-space:nowrap;background:none;border:0;border-bottom:3px solid transparent;padding:10px 14px;font:600 16px var(--bd);color:var(--mute);cursor:pointer;margin-bottom:-1px}
-.tab[aria-selected="true"]{color:var(--ink);border-color:var(--acc)}
+
+/* Tabs */
+.tabs{
+  overflow-x:auto;display:flex;gap:6px;
+  background:var(--sf);border:1px solid var(--line);border-radius:var(--rad);
+  padding:5px;margin-bottom:16px;
+}
+.tab{
+  white-space:nowrap;background:transparent;border:0;border-radius:8px;
+  padding:8px 14px;font:600 13.5px var(--bd);color:var(--mute);cursor:pointer;
+  transition:all .18s ease;
+}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected="true"]{background:var(--sf3);color:var(--ink)}
+
+/* Inputs & Buttons */
 .bar-tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-input,select,textarea{font:inherit;color:var(--ink);background:var(--sf);border:1px solid var(--line);border-radius:6px;padding:9px 10px;min-height:42px;width:100%}
+input,textarea{
+  font:inherit;color:var(--ink);background:var(--sf2);
+  border:1px solid var(--line);border-radius:var(--rad-sm);
+  padding:10px 13px;min-height:44px;width:100%;
+  transition:border-color .18s,background .18s,box-shadow .18s;
+}
+input::placeholder,textarea::placeholder{color:#5e707b}
+input:focus,textarea:focus{
+  outline:none;border-color:var(--acc);background:var(--sf3);
+  box-shadow:0 0 0 3px rgba(0,168,132,.16);
+}
 .bar-tools input{flex:1 1 200px;width:auto}
 button{font:inherit}
-.btn{min-height:42px;padding:0 16px;border-radius:6px;border:1px solid var(--line);background:var(--sf);color:var(--ink);font-weight:600;cursor:pointer}
-.btn.p{background:var(--acc);border-color:var(--acc);color:var(--accink)}
-.btn.d{color:var(--bad);border-color:var(--bad)}
-.btn.sm{min-height:38px;padding:0 14px}
-:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
-.chip{border:1px solid var(--line);background:var(--sf);color:var(--ink);border-radius:999px;padding:6px 14px;cursor:pointer;min-height:36px}
-.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.row{background:var(--sf);border:1px solid var(--line);border-left:5px solid var(--ok);border-radius:8px;padding:12px 14px;margin-bottom:10px;display:grid;grid-template-columns:1fr 150px auto;gap:12px;align-items:center}
-.row.s-menipis{border-left-color:#d9a000}.row.s-habis{border-left-color:var(--bad)}
-.row h3{margin:0;font:600 18px/1.2 var(--bd)}
-.meta{color:var(--mute);font-size:14px;display:flex;gap:14px;flex-wrap:wrap;margin-top:2px}
-.qty b{font:700 34px/1 var(--hd)}
-.qty span{color:var(--mute);margin-left:4px}
-.lvl{height:6px;background:var(--line);border-radius:3px;margin:6px 0 3px;overflow:hidden}
-.lvl i{display:block;height:100%;background:var(--ok)}
-.s-menipis .lvl i{background:#d9a000}.s-habis .lvl i{background:var(--bad)}
-.qty small{color:var(--mute);font-size:13px}
+.btn{
+  min-height:44px;padding:0 16px;border-radius:var(--rad-sm);
+  border:1px solid var(--line2);background:var(--sf2);color:var(--ink);
+  font-weight:600;font-size:14px;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  transition:transform .12s,background .18s,border-color .18s;
+}
+.btn:hover:not(:disabled){background:var(--sf3);border-color:#3c525f}
+.btn:active:not(:disabled){transform:scale(.985)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.p{background:var(--acc);border-color:var(--acc);color:var(--accink);font-weight:700}
+.btn.p:hover:not(:disabled){background:var(--acc2);border-color:var(--acc2)}
+.btn.d{color:var(--bad);border-color:rgba(241,92,109,.4);background:rgba(241,92,109,.07)}
+.btn.sm{min-height:36px;padding:0 12px;font-size:13px;border-radius:8px}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+/* Custom Dropdown (Bukan bawaan browser) */
+.csel{position:relative;width:100%}
+.csel-btn{
+  width:100%;min-height:46px;padding:10px 13px;
+  background:var(--sf2);border:1px solid var(--line);border-radius:var(--rad-sm);
+  color:var(--ink);font:inherit;text-align:left;cursor:pointer;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  transition:border-color .18s,background .18s,box-shadow .18s;
+}
+.csel-btn:hover:not(:disabled){border-color:var(--line2);background:var(--sf3)}
+.csel.open .csel-btn{
+  border-color:var(--acc);background:var(--sf3);
+  box-shadow:0 0 0 3px rgba(0,168,132,.16);
+}
+.csel-btn:disabled{opacity:.5;cursor:not-allowed}
+.csel-val{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.csel-val.ph{color:#5e707b}
+.csel-ico{width:18px;height:18px;color:var(--mute);flex-shrink:0;transition:transform .2s ease}
+.csel.open .csel-ico{transform:rotate(180deg);color:var(--acc2)}
+.csel-menu{
+  position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:60;
+  background:var(--sf2);border:1px solid var(--line2);border-radius:11px;
+  box-shadow:0 14px 34px rgba(0,0,0,.55);
+  overflow:hidden;animation:dropIn .14s ease-out;
+}
+@keyframes dropIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+.csel-search{padding:8px;border-bottom:1px solid var(--line);background:var(--sf)}
+.csel-search input{min-height:36px;padding:6px 10px;font-size:13.5px;border-radius:7px}
+.csel-list{max-height:230px;overflow-y:auto;padding:5px}
+.csel-list::-webkit-scrollbar{width:6px}
+.csel-list::-webkit-scrollbar-thumb{background:var(--line2);border-radius:99px}
+.csel-opt{
+  width:100%;border:0;background:transparent;color:var(--ink);
+  padding:9px 11px;border-radius:7px;text-align:left;cursor:pointer;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  font-size:14px;transition:background .12s;
+}
+.csel-opt:hover{background:var(--sf3)}
+.csel-opt.sel{background:var(--okbg);color:var(--acc2);font-weight:600}
+.csel-empty{padding:14px 12px;text-align:center;color:var(--mute);font-size:13px}
+
+/* Chips & Cards */
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.chip{
+  border:1px solid var(--line);background:var(--sf);color:var(--mute);
+  border-radius:999px;padding:6px 14px;cursor:pointer;min-height:34px;
+  font-size:13px;font-weight:600;transition:all .15s;
+}
+.chip[aria-pressed="true"]{background:var(--okbg);color:var(--acc2);border-color:rgba(0,168,132,.45)}
+.row{
+  background:var(--sf);border:1px solid var(--line);border-left:4px solid var(--ok);
+  border-radius:var(--rad);padding:14px 16px;margin-bottom:10px;
+  display:grid;grid-template-columns:1fr 150px auto;gap:14px;align-items:center;
+}
+.row.s-menipis{border-left-color:var(--warn)}.row.s-habis{border-left-color:var(--bad)}
+.row h3{margin:0;font:600 16px/1.3 var(--bd)}
+.meta{color:var(--mute);font-size:13px;display:flex;gap:12px;flex-wrap:wrap;margin-top:3px}
+.qty b{font:700 26px/1 var(--bd)}
+.qty span{color:var(--mute);margin-left:4px;font-size:13.5px}
+.lvl{height:5px;background:var(--sf3);border-radius:99px;margin:7px 0 4px;overflow:hidden}
+.lvl i{display:block;height:100%;background:var(--ok);border-radius:99px}
+.s-menipis .lvl i{background:var(--warn)}.s-habis .lvl i{background:var(--bad)}
+.qty small{color:var(--mute);font-size:12px}
 .acts{display:flex;gap:6px}
-.tag{display:inline-block;font-size:13px;font-weight:600;border-radius:4px;padding:1px 8px;margin-left:8px;vertical-align:2px}
+.tag{display:inline-block;font-size:11.5px;font-weight:600;border-radius:6px;padding:2px 8px;margin-left:8px;vertical-align:1px}
 .tag.menipis{background:var(--warnbg);color:var(--warn)}.tag.habis{background:var(--badbg);color:var(--bad)}
-.log{display:grid;grid-template-columns:1fr auto;gap:2px 12px;background:var(--sf);border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin-bottom:8px}
-.log .t{color:var(--mute);font-size:13px}
-.log .n{font:700 22px/1 var(--hd);text-align:right;grid-row:span 2;align-self:center}
+
+/* Logs & Panels */
+.log{
+  display:grid;grid-template-columns:1fr auto;gap:3px 12px;
+  background:var(--sf);border:1px solid var(--line);border-radius:var(--rad);
+  padding:12px 15px;margin-bottom:8px;
+}
+.log .t{color:var(--mute);font-size:12.5px}
+.log .n{font:700 18px/1 var(--bd);text-align:right;grid-row:span 2;align-self:center}
 .log .n.in{color:var(--ok)}.log .n.out{color:var(--bad)}
-.empty{text-align:center;padding:40px 16px;background:var(--sf);border:1px dashed var(--line);border-radius:8px}
-.empty p{margin:0 0 14px;color:var(--mute)}
-dialog{border:1px solid var(--line);border-radius:10px;background:var(--sf);color:var(--ink);padding:20px;width:min(440px,calc(100% - 24px))}
-dialog::backdrop{background:rgba(10,18,28,.55)}
-dialog h2{font:700 24px/1.1 var(--hd);margin:0 0 14px}
-label{display:block;font-weight:600;font-size:14px;margin:10px 0 4px}
+.empty{text-align:center;padding:38px 18px;background:var(--sf);border:1px dashed var(--line2);border-radius:var(--rad)}
+.empty p{margin:0 0 14px;color:var(--mute);font-size:14px}
+
+/* Dialog */
+dialog{
+  border:1px solid var(--line2);border-radius:14px;background:var(--sf);color:var(--ink);
+  padding:22px;width:min(440px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;
+  box-shadow:0 20px 44px rgba(0,0,0,.6);
+}
+dialog::backdrop{background:rgba(4,10,14,.72);backdrop-filter:blur(3px)}
+dialog h2{font:700 20px/1.2 var(--bd);margin:0 0 12px}
+label{display:block;font-weight:600;font-size:13px;color:#b7c3ca;margin:12px 0 6px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.err{color:var(--bad);min-height:22px;margin:8px 0 0;font-size:14px}
-.dact{display:flex;gap:8px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap}
+.err{color:var(--bad);min-height:20px;margin:10px 0 0;font-size:13.5px;font-weight:500}
+.err.ok{color:var(--acc2)}
+.dact{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
 .dact .l{margin-right:auto}
-.take{background:var(--sf);border:1px solid var(--line);border-radius:8px;padding:16px;max-width:560px}
-.err.ok{color:var(--ok)}
-.h2{font:700 20px/1.2 var(--hd);margin:24px 0 10px}
-.mlist{margin-top:12px;max-height:240px;overflow:auto}
-.mrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+
+/* Take Form */
+.take{
+  background:var(--sf);border:1px solid var(--line);border-radius:14px;
+  padding:20px;box-shadow:0 12px 30px rgba(0,0,0,.28);
+}
+.sec-title{
+  display:flex;align-items:center;justify-content:space-between;
+  margin:20px 0 10px;padding-top:16px;border-top:1px solid var(--line);
+}
+.h2{font:700 16px/1.2 var(--bd);margin:0;color:var(--ink)}
+.line{
+  background:rgba(24,36,43,.55);border:1px solid var(--line);border-radius:11px;
+  padding:14px;margin-bottom:10px;
+}
+.lh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.badge-num{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:12.5px;font-weight:700;color:var(--acc2);
+  background:var(--okbg);padding:3px 10px;border-radius:999px;
+}
+.line-grid{display:grid;grid-template-columns:1fr 140px;gap:10px}
+.panel{background:var(--sf);border:1px solid var(--line);border-radius:var(--rad);padding:4px 14px}
+.mrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.mrow:last-child{border-bottom:0}
 .mrow.sub2{padding-left:16px;color:var(--mute)}
-dialog{max-height:calc(100% - 24px);overflow:auto}
-[hidden]{display:none!important}
-.line{border:1px solid var(--line);border-radius:8px;padding:10px;margin-bottom:10px}
-.lh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
-.panel{background:var(--sf);border:1px solid var(--line);border-radius:8px;padding:2px 12px}
 .mute{color:var(--mute)}
 textarea{resize:vertical}
-.foot{margin-top:28px;text-align:center}
-.linkbtn{background:none;border:0;color:var(--mute);text-decoration:underline;cursor:pointer;min-height:40px;padding:0 10px}
+.foot{margin-top:26px;text-align:center}
+.linkbtn{
+  background:none;border:0;color:var(--mute);font-size:13.5px;
+  cursor:pointer;min-height:38px;padding:6px 14px;border-radius:8px;
+  transition:color .15s,background .15s;
+}
+.linkbtn:hover{color:var(--ink);background:var(--sf)}
 .add2{display:grid;gap:8px;grid-template-columns:1fr auto;margin-bottom:8px}
 .add3{display:grid;gap:8px;grid-template-columns:1fr 1fr auto;margin-bottom:6px}
-.qbanner{background:var(--warnbg);color:var(--warn);border:1px solid var(--line);border-radius:8px;padding:10px 14px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px}
-@media (max-width:640px){.add3,.add2{grid-template-columns:1fr}}
-@media (max-width:640px){.row{grid-template-columns:1fr auto}.acts{grid-column:1/-1}.acts .btn{flex:1}}
-@media (prefers-reduced-motion:no-preference){.row{transition:border-color .2s}}
+.qbanner{
+  background:var(--warnbg);color:var(--warn);border:1px solid rgba(245,184,65,.3);
+  border-radius:var(--rad);padding:10px 14px;margin-bottom:14px;
+  display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-size:13.5px;
+}
+[hidden]{display:none!important}
+@media (max-width:640px){
+  .add3,.add2,.line-grid{grid-template-columns:1fr}
+  .row{grid-template-columns:1fr auto}
+  .acts{grid-column:1/-1}.acts .btn{flex:1}
+  .stats{grid-template-columns:repeat(3,1fr);gap:8px}
+  .stat{padding:10px 10px}
+}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1 id="ttl">Pengambilan barang</h1>
-  <p class="sub" id="sb"></p>
+  <header class="hdr">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+      </div>
+      <div>
+        <h1 id="ttl">Pengambilan barang</h1>
+        <p class="sub" id="sb"></p>
+      </div>
+    </div>
+  </header>
   <div id="qbar" class="qbanner" hidden></div>
   <div class="stats" id="stats" hidden></div>
   <div class="tabs" id="tabs" role="tablist" hidden>
@@ -115,6 +291,7 @@ const QUEUE_KEY = 'stok_gudang_offline_queue_v1';
 
 let sb,S={items:[],div:[],emp:[]},admin=false,tab='barang',filter='semua',q='',RM='';
 let T={div:'',emp:'',lines:[{name:'',qty:''}],msg:'',err:''};
+let openDropId='';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>new Intl.NumberFormat('id-ID').format(n);
@@ -127,10 +304,90 @@ const months=()=>{const a=[],d=new Date();d.setDate(1);for(let k=0;k<12;k++){a.p
 const st=i=>i.stock<=0?'habis':i.stock<=i.min_stock?'menipis':'aman';
 const find=id=>S.items.find(i=>i.id===id);
 const findByName=nm=>S.items.find(i=>i.name.trim().toLowerCase()===String(nm||'').trim().toLowerCase());
-const opt=(v,l,s)=>`<option value="${esc(v)}"${s?' selected':''}>${esc(l)}</option>`;
 const toast=m=>{$('#toast').textContent=m||''};
 const errMsg=e=>e&&e.message?e.message:'Terjadi kesalahan. Coba lagi.';
 const dlg=$('#dlg');
+
+const ICONS={
+  chev:`<svg class="csel-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>`,
+  check:`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>`,
+  plus:`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>`,
+  trash:`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></svg>`,
+  lock:`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`
+};
+
+/* Komponen Custom Dropdown Estetik */
+function customSelect({id,value,placeholder,options,disabled=false,searchable=false}){
+  const isOpen=openDropId===id&&!disabled;
+  const selected=options.find(o=>o.value===value);
+  return `<div class="csel${isOpen?' open':''}" data-csel="${esc(id)}">
+    <button type="button" class="csel-btn" data-csel-toggle="${esc(id)}"${disabled?' disabled':''} aria-expanded="${isOpen}">
+      <span class="csel-val${selected?'':' ph'}">${esc(selected?selected.label:placeholder)}</span>
+      ${ICONS.chev}
+    </button>
+    ${isOpen?`<div class="csel-menu">
+      ${searchable?`<div class="csel-search"><input type="text" data-csel-q="${esc(id)}" placeholder="Cari..." autocomplete="off"></div>`:''}
+      <div class="csel-list" data-csel-list="${esc(id)}">
+        ${options.length?options.map(o=>`<button type="button" class="csel-opt${o.value===value?' sel':''}" data-csel-pick="${esc(id)}" data-val="${esc(o.value)}">
+          <span>${esc(o.label)}</span>
+          ${o.value===value?ICONS.check:''}
+        </button>`).join(''):`<div class="csel-empty">Tidak ada pilihan</div>`}
+      </div>
+    </div>`:''}
+  </div>`;
+}
+
+function bindCustomSelects(container,handlers){
+  container.querySelectorAll('[data-csel-toggle]').forEach(btn=>{
+    btn.onclick=e=>{
+      e.stopPropagation();
+      const id=btn.dataset.cselToggle;
+      openDropId=openDropId===id?'':id;
+      handlers.rerender();
+      if(openDropId){
+        const inp=container.querySelector(`[data-csel-q="${CSS.escape(openDropId)}"]`);
+        if(inp)inp.focus();
+      }
+    };
+  });
+  container.querySelectorAll('[data-csel-q]').forEach(inp=>{
+    inp.onclick=e=>e.stopPropagation();
+    inp.oninput=()=>{
+      const id=inp.dataset.cselQ;
+      const term=inp.value.trim().toLowerCase();
+      const list=container.querySelector(`[data-csel-list="${CSS.escape(id)}"]`);
+      if(!list)return;
+      let shown=0;
+      list.querySelectorAll('[data-csel-pick]').forEach(optBtn=>{
+        const ok=optBtn.textContent.toLowerCase().includes(term);
+        optBtn.hidden=!ok;
+        if(ok)shown++;
+      });
+      let emptyEl=list.querySelector('.csel-empty');
+      if(!shown){
+        if(!emptyEl){emptyEl=document.createElement('div');emptyEl.className='csel-empty';emptyEl.textContent='Tidak ditemukan';list.appendChild(emptyEl)}
+      }else if(emptyEl){emptyEl.remove()}
+    };
+  });
+  container.querySelectorAll('[data-csel-pick]').forEach(optBtn=>{
+    optBtn.onclick=e=>{
+      e.stopPropagation();
+      const id=optBtn.dataset.cselPick;
+      const val=optBtn.dataset.val;
+      openDropId='';
+      handlers.onChange(id,val);
+    };
+  });
+}
+
+document.addEventListener('click',e=>{
+  if(openDropId&&!e.target.closest('.csel')){
+    openDropId='';
+    if(!admin)renderTake();
+    else if(tab==='lap')renderLap();
+    else if(tab==='staf')renderStaf();
+  }
+});
 
 const loadQueue=()=>{try{return JSON.parse(localStorage.getItem(QUEUE_KEY)||'[]')}catch(e){return[]}};
 const saveQueue=list=>{try{localStorage.setItem(QUEUE_KEY,JSON.stringify(list))}catch(e){}};
@@ -211,11 +468,11 @@ function render(){
   updateQueueBanner();
   $('#tabs').hidden=$('#stats').hidden=!admin;
   $('#ttl').textContent=admin?'Stok gudang':'Pengambilan barang';
-  $('#sb').textContent=admin?'Catat barang masuk dan keluar, lihat mana yang hampir habis.':'Pilih divisi dan nama Anda, lalu tulis barang dan jumlah yang diambil.';
-  $('#foot').innerHTML=admin?'<button class="btn sm" data-a="logout">Keluar dari admin</button>':'<button class="linkbtn" data-a="login">Masuk admin</button>';
+  $('#sb').textContent=admin?'Kelola stok masuk, keluar, dan pantau ketersediaan barang.':'Pilih divisi dan nama Anda, lalu tulis barang yang diambil.';
+  $('#foot').innerHTML=admin?'<button class="btn sm" data-a="logout">Keluar dari admin</button>':`<button class="linkbtn" data-a="login">${ICONS.lock} Masuk admin</button>`;
   if(!admin){renderTake();return}
   const low=S.items.filter(i=>st(i)==='menipis').length,out=S.items.filter(i=>st(i)==='habis').length;
-  $('#stats').innerHTML=`<div class="stat"><b>${fmt(S.items.length)}</b><span>jenis barang</span></div><div class="stat w"><b>${low}</b><span>hampir habis</span></div><div class="stat b"><b>${out}</b><span>stok kosong</span></div>`;
+  $('#stats').innerHTML=`<div class="stat"><b>${fmt(S.items.length)}</b><span>Jenis barang</span></div><div class="stat w"><b>${low}</b><span>Hampir habis</span></div><div class="stat b"><b>${out}</b><span>Stok kosong</span></div>`;
   document.querySelectorAll('.tab').forEach(t=>t.setAttribute('aria-selected',t.dataset.tab===tab));
   ({barang:renderItems,riwayat:renderLog,lap:renderLap,staf:renderStaf})[tab]();
 }
@@ -225,25 +482,61 @@ function renderTake(){
   const v=$('#view');
   if(!S.div.length||!S.emp.length){v.innerHTML='<div class="empty"><p>Formulir belum bisa dipakai. Admin perlu mengisi data divisi dan karyawan lebih dulu (buka sekali saat online).</p></div>';return}
   const emps=S.emp.filter(e=>e.division_id===T.div);
+  const divOpts=S.div.map(d=>({value:d.id,label:d.name}));
+  const empOpts=emps.map(e=>({value:e.id,label:e.name}));
+
   const lines=T.lines.map((l,k)=>`<div class="line">
-    <div class="lh"><b>Barang ${k+1}</b>${T.lines.length>1?`<button type="button" class="btn sm" data-rm="${k}">Hapus</button>`:''}</div>
-    <label for="ln-${k}" style="margin-top:0">Nama barang</label>
-    <input id="ln-${k}" data-ln="${k}" type="text" value="${esc(l.name)}" placeholder="Tulis nama barang">
-    <label for="lq-${k}">Jumlah / kuantitas</label>
-    <input id="lq-${k}" data-lq="${k}" type="number" min="1" step="1" inputmode="numeric" value="${esc(l.qty)}" placeholder="Tulis jumlah">
+    <div class="lh">
+      <span class="badge-num">Barang ${k+1}</span>
+      ${T.lines.length>1?`<button type="button" class="btn sm d" data-rm="${k}">${ICONS.trash} Hapus</button>`:''}
+    </div>
+    <div class="line-grid">
+      <div>
+        <label for="ln-${k}" style="margin-top:0">Nama barang</label>
+        <input id="ln-${k}" data-ln="${k}" type="text" value="${esc(l.name)}" placeholder="Contoh: Gas 12 kg, Minyak">
+      </div>
+      <div>
+        <label for="lq-${k}" style="margin-top:0">Jumlah</label>
+        <input id="lq-${k}" data-lq="${k}" type="number" min="1" step="1" inputmode="numeric" value="${esc(l.qty)}" placeholder="0">
+      </div>
+    </div>
   </div>`).join('');
+
   v.innerHTML=`<form id="tf" class="take" novalidate>
-  <label for="td" style="margin-top:0">Divisi</label><select id="td"><option value="">Pilih divisi</option>${S.div.map(d=>opt(d.id,d.name,d.id===T.div)).join('')}</select>
-  <label for="te">Nama karyawan</label><select id="te"${T.div?'':' disabled'}><option value="">${T.div?'Pilih karyawan':'Pilih divisi dulu'}</option>${emps.map(e=>opt(e.id,e.name,e.id===T.emp)).join('')}</select>
-  <h2 class="h2" style="margin:18px 0 8px">Barang yang diambil</h2>${lines}
-  <button type="button" class="btn" data-a="addline">Tambah barang lain</button>
-  <p class="err${T.err?'':' ok'}">${esc(T.err||T.msg)}</p>
-  <div class="dact"><button class="btn p">Catat pengambilan</button></div></form>`;
-  $('#td').onchange=e=>{T.div=e.target.value;T.emp='';T.msg=T.err='';renderTake()};
-  $('#te').onchange=e=>{T.emp=e.target.value};
+    <div class="two">
+      <div>
+        <label style="margin-top:0">Divisi</label>
+        ${customSelect({id:'take-div',value:T.div,placeholder:'Pilih divisi',options:divOpts})}
+      </div>
+      <div>
+        <label style="margin-top:0">Nama karyawan</label>
+        ${customSelect({id:'take-emp',value:T.emp,placeholder:T.div?'Pilih karyawan':'Pilih divisi dulu',options:empOpts,disabled:!T.div,searchable:emps.length>6})}
+      </div>
+    </div>
+
+    <div class="sec-title">
+      <h2 class="h2">Barang yang diambil</h2>
+      <button type="button" class="btn sm" data-a="addline">${ICONS.plus} Tambah baris</button>
+    </div>
+    ${lines}
+
+    <p class="err${T.err?'':' ok'}">${esc(T.err||T.msg)}</p>
+    <div class="dact"><button class="btn p" style="width:100%">Catat pengambilan</button></div>
+  </form>`;
+
+  bindCustomSelects(v,{
+    rerender:renderTake,
+    onChange:(id,val)=>{
+      if(id==='take-div'){T.div=val;T.emp='';T.msg=T.err=''}
+      else if(id==='take-emp'){T.emp=val;T.msg=T.err=''}
+      renderTake();
+    }
+  });
+
   v.querySelectorAll('[data-ln]').forEach(inp=>{inp.oninput=()=>{T.lines[+inp.dataset.ln].name=inp.value;T.msg=T.err=''}});
   v.querySelectorAll('[data-lq]').forEach(inp=>{inp.oninput=()=>{T.lines[+inp.dataset.lq].qty=inp.value;T.msg=T.err=''}});
   v.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{T.lines.splice(+b.dataset.rm,1);renderTake()});
+
   $('#tf').onsubmit=async e=>{e.preventDefault();
     const em=S.emp.find(x=>x.id===T.emp);
     const badLine=T.lines.some(l=>!String(l.name||'').trim()||!parseInt(l.qty,10)||parseInt(l.qty,10)<1);
@@ -297,9 +590,9 @@ function renderItems(){
   const list=S.items.filter(i=>(filter==='semua'||st(i)===filter)&&(!q||(i.name+' '+i.sku+' '+i.loc).toLowerCase().includes(q.toLowerCase()))).sort((a,b)=>rk[st(a)]-rk[st(b)]||a.name.localeCompare(b.name));
   const rows=list.map(i=>{const s=st(i),p=Math.max(0,Math.min(100,i.stock/Math.max(i.min_stock*2,1)*100));
     return `<article class="row s-${s}"><div><h3>${esc(i.name)}${s!=='aman'?`<span class="tag ${s}">${s==='habis'?'Habis':'Hampir habis'}</span>`:''}</h3><div class="meta">${i.sku?`<span>Kode ${esc(i.sku)}</span>`:''}${i.loc?`<span>Rak ${esc(i.loc)}</span>`:''}</div></div>
-    <div class="qty"><b>${fmt(i.stock)}</b><span>${esc(i.unit)}</span><div class="lvl"><i style="width:${p}%"></i></div><small>Batas minimum ${fmt(i.min_stock)}</small></div>
+    <div class="qty"><b>${fmt(i.stock)}</b><span>${esc(i.unit)}</span><div class="lvl"><i style="width:${p}%"></i></div><small>Batas min. ${fmt(i.min_stock)}</small></div>
     <div class="acts"><button class="btn sm p" data-a="in" data-id="${i.id}">Masuk</button><button class="btn sm" data-a="out" data-id="${i.id}">Keluar</button><button class="btn sm" data-a="edit" data-id="${i.id}">Ubah</button></div></article>`}).join('');
-  v.innerHTML=`<div class="bar-tools"><input id="q" type="search" placeholder="Cari nama, kode, atau rak" value="${esc(q)}"><button class="btn p" data-a="new">Tambah barang</button></div>
+  v.innerHTML=`<div class="bar-tools"><input id="q" type="search" placeholder="Cari nama, kode, atau rak" value="${esc(q)}"><button class="btn p" data-a="new">${ICONS.plus} Tambah barang</button></div>
   <div class="chips">${[['semua','Semua'],['menipis','Hampir habis ('+low+')'],['habis','Kosong ('+out+')']].map(([k,l])=>`<button class="chip" data-f="${k}" aria-pressed="${filter===k}">${l}</button>`).join('')}</div>
   ${rows||'<div class="empty"><p>Tidak ada barang yang cocok.</p></div>'}`;
   if(keep){const e=$('#q');e.focus();e.setSelectionRange(q.length,q.length)}
@@ -311,7 +604,7 @@ function openItem(id){
   <div class="two"><div><label for="k">Kode</label><input id="k" value="${i?esc(i.sku):''}"></div><div><label for="l">Rak</label><input id="l" value="${i?esc(i.loc):''}" placeholder="mis. A-03"></div></div>
   <div class="two"><div><label for="u">Satuan</label><input id="u" value="${i?esc(i.unit):'pcs'}"></div><div><label for="m">Batas minimum</label><input id="m" type="number" min="0" inputmode="numeric" value="${i?i.min_stock:10}"></div></div>
   ${i?'':'<label for="s">Stok awal</label><input id="s" type="number" min="0" inputmode="numeric" value="0">'}
-  <p class="err" id="e"></p><div class="dact">${i?'<button type="button" class="btn d l" id="del">Hapus barang</button>':''}<button type="button" class="btn" id="x">Batal</button><button class="btn p">Simpan</button></div></form>`;
+  <p class="err" id="e"></p><div class="dact">${i?'<button type="button" class="btn d l" id="del">Hapus</button>':''}<button type="button" class="btn" id="x">Batal</button><button class="btn p">Simpan</button></div></form>`;
   dlg.showModal();$('#x').onclick=()=>dlg.close();
   if(i)$('#del').onclick=async function(){if(this.dataset.s){const {error}=await sb.from('items').delete().eq('id',i.id);if(error){$('#e').textContent=errMsg(error);return}dlg.close();await refresh()}else{this.dataset.s=1;this.textContent='Yakin, hapus'}};
   $('#f').onsubmit=async e=>{e.preventDefault();
@@ -361,27 +654,40 @@ async function renderLap(){
   const rows=[...by.values()].sort((x,y)=>y.q-x.q);
   const dv=new Map();L.forEach(l=>{const k=l.division_name||'Dicatat admin';dv.set(k,(dv.get(k)||0)+1)});
   const rowHtml=o=>{const it=o.id?find(o.id):null;return `<div class="mrow"><span>${esc(o.name)}<br><small class="mute">${o.n} kali ambil${it?', stok sekarang '+fmt(it.stock)+' '+esc(it.unit):''}</small></span><b>${fmt(o.q)} ${esc(o.unit)}</b></div>`};
-  const body=L.length?`<div class="stats"><div class="stat"><b>${L.length}</b><span>kali pengambilan</span></div><div class="stat"><b>${rows.length}</b><span>jenis barang terpakai</span></div></div>
-  <h2 class="h2" style="margin-top:0">Pemakaian per barang</h2><div class="panel">${rows.map(rowHtml).join('')}</div>
-  <h2 class="h2">Per divisi</h2><div class="panel">${[...dv].sort((x,y)=>y[1]-x[1]).map(([k,n])=>`<div class="mrow"><span>${esc(k)}</span><b>${n} kali ambil</b></div>`).join('')}</div>`:'<div class="empty"><p>Tidak ada pemakaian barang pada bulan ini.</p></div>';
-  v.innerHTML=`<div class="bar-tools"><select id="rm" aria-label="Bulan laporan" style="flex:1 1 180px;width:auto">${ks.map(k=>opt(k,mlabel(k),k===RM)).join('')}</select><button class="btn" id="e1"${L.length?'':' disabled'}>Unduh ringkasan</button><button class="btn p" id="e2"${L.length?'':' disabled'}>Unduh rincian</button></div>${body}`;
-  $('#rm').onchange=e=>{RM=e.target.value;renderLap()};
+  const body=L.length?`<div class="stats" style="grid-template-columns:1fr 1fr"><div class="stat"><b>${L.length}</b><span>Kali pengambilan</span></div><div class="stat"><b>${rows.length}</b><span>Jenis barang terpakai</span></div></div>
+  <h2 class="h2" style="margin:18px 0 10px">Pemakaian per barang</h2><div class="panel">${rows.map(rowHtml).join('')}</div>
+  <h2 class="h2" style="margin:18px 0 10px">Per divisi</h2><div class="panel">${[...dv].sort((x,y)=>y[1]-x[1]).map(([k,n])=>`<div class="mrow"><span>${esc(k)}</span><b>${n} kali ambil</b></div>`).join('')}</div>`:'<div class="empty"><p>Tidak ada pemakaian barang pada bulan ini.</p></div>';
+
+  const monthOpts=ks.map(k=>({value:k,label:mlabel(k)}));
+  v.innerHTML=`<div class="bar-tools"><div style="flex:1 1 200px">${customSelect({id:'lap-month',value:RM,placeholder:'Pilih bulan',options:monthOpts})}</div><button class="btn" id="e1"${L.length?'':' disabled'}>Unduh ringkasan</button><button class="btn p" id="e2"${L.length?'':' disabled'}>Unduh rincian</button></div>${body}`;
+  bindCustomSelects(v,{
+    rerender:renderLap,
+    onChange:(id,val)=>{if(id==='lap-month'){RM=val;renderLap()}}
+  });
   $('#e1').onclick=()=>dl('pemakaian-ringkasan-'+RM+'.csv',[['Bulan','Barang','Kode','Satuan','Total dipakai','Jumlah pengambilan','Stok sekarang']].concat(rows.map(o=>{const it=o.id?find(o.id):null;return [mlabel(RM),o.name,it?it.sku:'',o.unit,o.q,o.n,it?it.stock:'']})));
   $('#e2').onclick=()=>dl('pemakaian-rincian-'+RM+'.csv',[['Tanggal','Jam','Divisi','Karyawan','Barang','Kode','Jumlah','Satuan','Catatan']].concat(L.map(l=>{const it=l.item_id?find(l.item_id):null;return [ymd(l.created_at),hm(l.created_at),l.division_name||'',l.employee_name||'Dicatat admin',l.item_name,it?it.sku:'',l.qty,l.unit,l.note]})));
 }
 
 /* ---------- Admin: karyawan dan divisi ---------- */
+let stafDiv='';
 function renderStaf(err){
   const v=$('#view');
+  const divOpts=S.div.map(d=>({value:d.id,label:d.name}));
   v.innerHTML=`<div class="add2"><input id="nd" placeholder="Nama divisi baru, mis. Dapur" aria-label="Nama divisi baru"><button class="btn p" id="ad">Tambah divisi</button></div>
-  <div class="add3"><input id="ne" placeholder="Nama karyawan baru" aria-label="Nama karyawan baru"><select id="nv" aria-label="Divisi karyawan"><option value="">Pilih divisi</option>${S.div.map(d=>opt(d.id,d.name)).join('')}</select><button class="btn p" id="ae">Tambah karyawan</button></div>
+  <div class="add3"><input id="ne" placeholder="Nama karyawan baru" aria-label="Nama karyawan baru">${customSelect({id:'staf-div',value:stafDiv,placeholder:'Pilih divisi',options:divOpts})}<button class="btn p" id="ae">Tambah karyawan</button></div>
   <p class="err">${esc(err||'')}</p>
   ${S.div.length?'':'<div class="empty"><p>Belum ada divisi. Tambahkan divisi dulu, lalu karyawannya.</p></div>'}
   ${S.div.map(d=>`<div class="panel" style="margin-bottom:10px"><div class="mrow"><b>${esc(d.name)}</b><button class="btn sm d" data-rd="${d.id}">Hapus divisi</button></div>${S.emp.filter(e=>e.division_id===d.id).map(e=>`<div class="mrow sub2"><span>${esc(e.name)}</span><button class="btn sm" data-re="${e.id}">Hapus</button></div>`).join('')||'<div class="mrow sub2"><span>Belum ada karyawan</span></div>'}</div>`).join('')}`;
+
+  bindCustomSelects(v,{
+    rerender:()=>renderStaf(err),
+    onChange:(id,val)=>{if(id==='staf-div'){stafDiv=val;renderStaf()}}
+  });
+
   const done=async error=>{if(error)return renderStaf(errMsg(error));try{await load()}catch(e){toast(errMsg(e))}renderStaf()};
   $('#ad').onclick=async()=>{const n=$('#nd').value.trim();if(!n)return renderStaf('Isi nama divisi.');if(S.div.some(d=>d.name.toLowerCase()===n.toLowerCase()))return renderStaf('Divisi itu sudah ada.');done((await sb.from('divisions').insert({name:n})).error)};
-  $('#ae').onclick=async()=>{const n=$('#ne').value.trim(),d=$('#nv').value;if(!n||!d)return renderStaf('Isi nama karyawan dan pilih divisinya.');done((await sb.from('employees').insert({name:n,division_id:d})).error)};
-  v.querySelectorAll('[data-rd]').forEach(b=>b.onclick=async()=>{const d=S.div.find(x=>x.id===b.dataset.rd);if(S.emp.some(e=>e.division_id===d.id))return renderStaf('Hapus karyawan di divisi '+d.name+' dulu.');if(T.div===d.id)T.div='';done((await sb.from('divisions').delete().eq('id',d.id)).error)});
+  $('#ae').onclick=async()=>{const n=$('#ne').value.trim();if(!n||!stafDiv)return renderStaf('Isi nama karyawan dan pilih divisinya.');done((await sb.from('employees').insert({name:n,division_id:stafDiv})).error)};
+  v.querySelectorAll('[data-rd]').forEach(b=>b.onclick=async()=>{const d=S.div.find(x=>x.id===b.dataset.rd);if(S.emp.some(e=>e.division_id===d.id))return renderStaf('Hapus karyawan di divisi '+d.name+' dulu.');if(T.div===d.id)T.div='';if(stafDiv===d.id)stafDiv='';done((await sb.from('divisions').delete().eq('id',d.id)).error)});
   v.querySelectorAll('[data-re]').forEach(b=>b.onclick=async()=>{if(T.emp===b.dataset.re)T.emp='';done((await sb.from('employees').delete().eq('id',b.dataset.re)).error)});
 }
 
