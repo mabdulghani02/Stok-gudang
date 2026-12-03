@@ -103,12 +103,11 @@ textarea{resize:vertical}
 <dialog id="dlg"></dialog>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
-// Isi langsung URL dan anon public key Supabase Anda di sini
-const SB_URL = 'https://PROJECT-ANDA.supabase.co';
-const SB_KEY = 'ISI_ANON_PUBLIC_KEY';
+const SB_URL = 'https://fiazkjhisoyrwivmbwsx.supabase.co';
+const SB_KEY = 'Sb_publishable_6gPIg_82tlP5gcUcxIAbNQ_3UAImi8n';
 
 let sb,S={items:[],div:[],emp:[]},admin=false,tab='barang',filter='semua',q='',RM='';
-let T={div:'',emp:'',lines:[{item:'',qty:''}],msg:'',err:''};
+let T={div:'',emp:'',lines:[{name:'',qty:''}],msg:'',err:''};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>new Intl.NumberFormat('id-ID').format(n);
@@ -120,8 +119,8 @@ const mlabel=k=>{const [y,m]=k.split('-');return new Date(+y,+m-1,1).toLocaleDat
 const months=()=>{const a=[],d=new Date();d.setDate(1);for(let k=0;k<12;k++){a.push(d.getFullYear()+'-'+pad(d.getMonth()+1));d.setMonth(d.getMonth()-1)}return a};
 const st=i=>i.stock<=0?'habis':i.stock<=i.min_stock?'menipis':'aman';
 const find=id=>S.items.find(i=>i.id===id);
+const findByName=nm=>S.items.find(i=>i.name.trim().toLowerCase()===String(nm||'').trim().toLowerCase());
 const opt=(v,l,s)=>`<option value="${esc(v)}"${s?' selected':''}>${esc(l)}</option>`;
-const qtyOpts=max=>{const a=[];for(let n=1;n<=max;n++){if(n<=20||(n<=100&&n%5===0)||n%50===0||n===max)a.push(n)}return a};
 const toast=m=>{$('#toast').textContent=m||''};
 const errMsg=e=>e&&e.message?e.message:'Terjadi kesalahan. Coba lagi.';
 const dlg=$('#dlg');
@@ -145,7 +144,7 @@ function render(){
   toast('');
   $('#tabs').hidden=$('#stats').hidden=!admin;
   $('#ttl').textContent=admin?'Stok gudang':'Pengambilan barang';
-  $('#sb').textContent=admin?'Catat barang masuk dan keluar, lihat mana yang hampir habis.':'Pilih divisi dan nama Anda, lalu barang yang diambil.';
+  $('#sb').textContent=admin?'Catat barang masuk dan keluar, lihat mana yang hampir habis.':'Pilih divisi dan nama Anda, lalu tulis barang dan jumlah yang diambil.';
   $('#foot').innerHTML=admin?'<button class="btn sm" data-a="logout">Keluar dari admin</button>':'<button class="linkbtn" data-a="login">Masuk admin</button>';
   if(!admin){renderTake();return}
   const low=S.items.filter(i=>st(i)==='menipis').length,out=S.items.filter(i=>st(i)==='habis').length;
@@ -157,35 +156,53 @@ function render(){
 /* ---------- Halaman karyawan ---------- */
 function renderTake(){
   const v=$('#view');
-  if(!S.div.length||!S.emp.length||!S.items.length){v.innerHTML='<div class="empty"><p>Formulir belum bisa dipakai. Admin perlu mengisi data barang, divisi, dan karyawan lebih dulu.</p></div>';return}
-  const avail=S.items.filter(i=>i.stock>0);
+  if(!S.div.length||!S.emp.length){v.innerHTML='<div class="empty"><p>Formulir belum bisa dipakai. Admin perlu mengisi data divisi dan karyawan lebih dulu.</p></div>';return}
   const emps=S.emp.filter(e=>e.division_id===T.div);
-  T.lines.forEach(l=>{const i=find(l.item);if(!i||i.stock<=0){l.item='';l.qty=''}});
-  const lines=T.lines.map((l,k)=>{
-    const it=find(l.item),taken=T.lines.filter((_,j)=>j!==k).map(x=>x.item);
-    return `<div class="line"><div class="lh"><b>Barang ${k+1}</b>${T.lines.length>1?`<button type="button" class="btn sm" data-rm="${k}">Hapus</button>`:''}</div>
-    <select data-li="${k}" aria-label="Barang ${k+1}"><option value="">Pilih barang</option>${avail.filter(i=>!taken.includes(i.id)).map(i=>opt(i.id,i.name+' (stok '+fmt(i.stock)+' '+i.unit+')',i.id===l.item)).join('')}</select>
-    <select data-lq="${k}" aria-label="Jumlah barang ${k+1}"${it?'':' disabled'} style="margin-top:8px"><option value="">${it?'Pilih jumlah':'Pilih barang dulu'}</option>${it?qtyOpts(it.stock).map(n=>opt(n,n+' '+it.unit,String(n)===l.qty)).join(''):''}</select></div>`}).join('');
+  const lines=T.lines.map((l,k)=>`<div class="line">
+    <div class="lh"><b>Barang ${k+1}</b>${T.lines.length>1?`<button type="button" class="btn sm" data-rm="${k}">Hapus</button>`:''}</div>
+    <label for="ln-${k}" style="margin-top:0">Nama barang</label>
+    <input id="ln-${k}" data-ln="${k}" type="text" value="${esc(l.name)}" placeholder="Tulis nama barang">
+    <label for="lq-${k}">Jumlah / kuantitas</label>
+    <input id="lq-${k}" data-lq="${k}" type="number" min="1" step="1" inputmode="numeric" value="${esc(l.qty)}" placeholder="Tulis jumlah">
+  </div>`).join('');
   v.innerHTML=`<form id="tf" class="take" novalidate>
   <label for="td" style="margin-top:0">Divisi</label><select id="td"><option value="">Pilih divisi</option>${S.div.map(d=>opt(d.id,d.name,d.id===T.div)).join('')}</select>
   <label for="te">Nama karyawan</label><select id="te"${T.div?'':' disabled'}><option value="">${T.div?'Pilih karyawan':'Pilih divisi dulu'}</option>${emps.map(e=>opt(e.id,e.name,e.id===T.emp)).join('')}</select>
   <h2 class="h2" style="margin:18px 0 8px">Barang yang diambil</h2>${lines}
-  <button type="button" class="btn" data-a="addline"${T.lines.length>=avail.length?' disabled':''}>Tambah barang lain</button>
+  <button type="button" class="btn" data-a="addline">Tambah barang lain</button>
   <p class="err${T.err?'':' ok'}">${esc(T.err||T.msg)}</p>
   <div class="dact"><button class="btn p">Catat pengambilan</button></div></form>`;
   $('#td').onchange=e=>{T.div=e.target.value;T.emp='';T.msg=T.err='';renderTake()};
   $('#te').onchange=e=>{T.emp=e.target.value};
-  v.querySelectorAll('[data-li]').forEach(s=>s.onchange=()=>{const l=T.lines[+s.dataset.li];l.item=s.value;l.qty='';T.msg=T.err='';renderTake()});
-  v.querySelectorAll('[data-lq]').forEach(s=>s.onchange=()=>{T.lines[+s.dataset.lq].qty=s.value});
+  v.querySelectorAll('[data-ln]').forEach(inp=>{inp.oninput=()=>{T.lines[+inp.dataset.ln].name=inp.value;T.msg=T.err=''}});
+  v.querySelectorAll('[data-lq]').forEach(inp=>{inp.oninput=()=>{T.lines[+inp.dataset.lq].qty=inp.value;T.msg=T.err=''}});
   v.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{T.lines.splice(+b.dataset.rm,1);renderTake()});
   $('#tf').onsubmit=async e=>{e.preventDefault();
     const em=S.emp.find(x=>x.id===T.emp);
-    if(!T.div||!em||T.lines.some(l=>!l.item||!l.qty)){T.err='Lengkapi divisi, nama karyawan, serta barang dan jumlah di setiap baris.';T.msg='';renderTake();return}
-    $('#tf .btn.p').disabled=true;
-    const names=T.lines.map(l=>{const i=find(l.item);return fmt(+l.qty)+' '+i.unit+' '+i.name});
-    const {error}=await sb.rpc('take_items',{p_employee:em.id,p_lines:T.lines.map(l=>({item_id:l.item,qty:+l.qty}))});
-    if(error){T.err=errMsg(error);T.msg=''}
-    else{T.msg='Tercatat atas nama '+em.name+': '+names.join(', ')+'.';T.err='';T.lines=[{item:'',qty:''}];T.emp=''}
+    const badLine=T.lines.some(l=>!String(l.name||'').trim()||!parseInt(l.qty,10)||parseInt(l.qty,10)<1);
+    if(!T.div||!em||badLine){T.err='Lengkapi divisi, nama karyawan, serta nama barang dan jumlah (>= 1) di setiap baris.';T.msg='';renderTake();return}
+    const resolved=[];
+    for(const l of T.lines){
+      const nm=l.name.trim(),qty=parseInt(l.qty,10);
+      const matched=findByName(nm);
+      if(matched){resolved.push({item_id:matched.id,qty,label:fmt(qty)+' '+matched.unit+' '+matched.name})}
+      else{resolved.push({item_id:null,name:nm,qty,label:fmt(qty)+' '+nm})}
+    }
+    const rpcLines=resolved.filter(r=>r.item_id).map(r=>({item_id:r.item_id,qty:r.qty}));
+    const manualLines=resolved.filter(r=>!r.item_id);
+    const btn=$('#tf .btn.p');btn.disabled=true;
+    if(rpcLines.length){
+      const {error}=await sb.rpc('take_items',{p_employee:em.id,p_lines:rpcLines});
+      if(error){T.err=errMsg(error);T.msg='';btn.disabled=false;renderTake();return}
+    }
+    if(manualLines.length){
+      const dvName=(S.div.find(d=>d.id===T.div)||{}).name||'';
+      const rows=manualLines.map(r=>({item_id:null,item_name:r.name,unit:'pcs',type:'keluar',qty:r.qty,note:'Input manual (belum terdaftar di barang)',employee_name:em.name,division_name:dvName}));
+      const {error}=await sb.from('movements').insert(rows);
+      if(error){T.err=errMsg(error);T.msg='';btn.disabled=false;renderTake();return}
+    }
+    T.msg='Tercatat atas nama '+em.name+': '+resolved.map(r=>r.label).join(', ')+'.';
+    T.err='';T.lines=[{name:'',qty:''}];T.emp='';
     await refresh()};
 }
 
@@ -303,12 +320,11 @@ document.addEventListener('click',e=>{
   const t=e.target.closest('[data-tab],[data-f],[data-a]');if(!t)return;
   if(t.dataset.tab){tab=t.dataset.tab;render()}
   else if(t.dataset.f){filter=t.dataset.f;renderItems()}
-  else{const a=t.dataset.a;a==='new'?openItem():a==='edit'?openItem(t.dataset.id):a==='addline'?(T.lines.push({item:'',qty:''}),renderTake()):a==='login'?openLogin():a==='logout'?logout():openTx(t.dataset.id,a)}
+  else{const a=t.dataset.a;a==='new'?openItem():a==='edit'?openItem(t.dataset.id):a==='addline'?(T.lines.push({name:'',qty:''}),renderTake()):a==='login'?openLogin():a==='logout'?logout():openTx(t.dataset.id,a)}
 });
 document.addEventListener('input',e=>{if(e.target.id==='q'){q=e.target.value;renderItems()}});
 
 (async()=>{
-  if(!SB_URL||!SB_KEY||SB_URL.includes('PROJECT-ANDA')){$('#view').innerHTML='<div class="empty"><p>Isi dulu <code>SB_URL</code> dan <code>SB_KEY</code> di dalam <code>index.html</code>.</p></div>';return}
   sb=supabase.createClient(SB_URL,SB_KEY);
   try{const {data}=await sb.auth.getSession();admin=!!(data&&data.session)}catch(e){}
   await refresh();
